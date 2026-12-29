@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AR Test</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <style>
+    body { margin: 0; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <a-scene
+    mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <a-assets>
+      <img id="gizli-cizim" src="./gizli.jpg" />
+    </a-assets>
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <a-entity id="hedef-0" mindar-image-target="targetIndex: 0">
+      <a-plane
+        id="katman-0"
+        position="0 0 0"
+        width="1"
+        height="1"
+        material="src: #gizli-cizim; shader: flat; transparent: true; opacity: 0;"
+        animation__in="property: material.opacity; from: 0; to: 1; dur: 900; startEvents: reveal"
+        animation__out="property: material.opacity; to: 0; dur: 200; startEvents: hide">
+      </a-plane>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    const img = document.querySelector('#gizli-cizim');
+    const plane = document.querySelector('#katman-0');
+    const target = document.querySelector('#hedef-0');
+
+    // Çizimin gerçek en-boy oranına göre katmanı otomatik hizalar
+    const oranAyarla = () => {
+      if (img.naturalWidth) {
+        plane.setAttribute('height', img.naturalHeight / img.naturalWidth);
+      }
+    };
+    if (img.complete) oranAyarla();
+    else img.addEventListener('load', oranAyarla);
+
+    target.addEventListener('targetFound', () => plane.emit('reveal'));
+    target.addEventListener('targetLost', () => plane.emit('hide'));
+  </script>
+</body>
+</html>
